@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para mi solecito — Amor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: radial-gradient(circle at 50% 35%, #2a0b2e 0%, #120418 45%, #050107 100%);
+    }
+
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* 🔆 SOL animado */
+    .sol {
+      position: fixed;
+      top: 8%;
+      right: 8%;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      line-height: 1;
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 0 25px rgba(255, 200, 80, 0.95))
+              drop-shadow(0 0 60px rgba(255, 140, 40, 0.6));
+      animation: girarSol 14s linear infinite, pulsarSol 3s ease-in-out infinite;
+    }
+    @keyframes girarSol {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes pulsarSol {
+      0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 200, 80, 0.85))
+                          drop-shadow(0 0 50px rgba(255, 140, 40, 0.5)); }
+      50%      { filter: drop-shadow(0 0 40px rgba(255, 220, 120, 1))
+                          drop-shadow(0 0 90px rgba(255, 170, 60, 0.9)); }
+    }
+
+    /* 🌙 LUNA decorativa */
+    .luna {
+      position: fixed;
+      top: 12%;
+      left: 8%;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 0 20px rgba(180, 210, 255, 0.8));
+      animation: flotarLuna 6s ease-in-out infinite;
+    }
+    @keyframes flotarLuna {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50%      { transform: translateY(-18px) rotate(8deg); }
+    }
+
+    /* 🦋 MARIPOSAS */
+    .mariposa {
+      position: fixed;
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      z-index: 2;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 0 10px rgba(255, 120, 200, 0.7));
+    }
+    .mariposa.m1 { bottom: 18%; left: 10%; animation: volar1 9s ease-in-out infinite; }
+    .mariposa.m2 { bottom: 12%; right: 14%; animation: volar2 11s ease-in-out infinite; }
+    @keyframes volar1 {
+      0%   { transform: translate(0, 0) rotate(-10deg); }
+      25%  { transform: translate(30px, -40px) rotate(10deg); }
+      50%  { transform: translate(70px, -20px) rotate(-8deg); }
+      75%  { transform: translate(40px, -70px) rotate(12deg); }
+      100% { transform: translate(0, 0) rotate(-10deg); }
+    }
+    @keyframes volar2 {
+      0%   { transform: translate(0, 0) rotate(12deg); }
+      30%  { transform: translate(-40px, -50px) rotate(-10deg); }
+      60%  { transform: translate(-80px, -20px) rotate(8deg); }
+      100% { transform: translate(0, 0) rotate(12deg); }
+    }
+
+    /* CONTENIDO CENTRAL */
+    .contenido {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      overflow-y: auto;
+      padding: 60px 24px 90px;
+      scrollbar-width: none;
+    }
+    .contenido::-webkit-scrollbar { display: none; }
+
+    .contenido-inner {
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .corazon-central {
+      font-size: clamp(3.5rem, 12vw, 7.5rem);
+      line-height: 1;
+      animation: latido 1.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 70, 120, 0.9));
+      margin-bottom: 6px;
+    }
+    @keyframes latido {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.08); }
+      70% { transform: scale(1); }
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 10vw, 6rem);
+      color: #ffe6f0;
+      letter-spacing: 0.08em;
+      text-shadow:
+        0 0 10px rgba(255, 120, 170, 0.9),
+        0 0 30px rgba(255, 50, 120, 0.7),
+        0 0 60px rgba(255, 0, 90, 0.45);
+      animation: brillo 3s ease-in-out infinite alternate;
+    }
+    @keyframes brillo {
+      from { opacity: 0.85; }
+      to   { opacity: 1; }
+    }
+
+    .subtitulo {
+      margin-top: 14px;
+      font-size: clamp(0.9rem, 3vw, 1.4rem);
+      color: #ffb3cf;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: aparecer 3s ease forwards 1s;
+      text-shadow: 0 0 14px rgba(255, 80, 140, 0.7);
+    }
+
+    /* CARTA */
+    .carta {
+      margin-top: 26px;
+      max-width: 540px;
+      padding: 26px 28px;
+      background: rgba(30, 8, 25, 0.35);
+      border: 1px solid rgba(255, 130, 180, 0.25);
+      border-radius: 18px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 0 40px rgba(255, 80, 140, 0.15);
+      font-size: clamp(0.88rem, 2.1vw, 1.02rem);
+      line-height: 1.75;
+      color: rgba(255, 228, 240, 0.93);
+      text-align: left;
+      opacity: 0;
+      animation: aparecerCarta 2.5s ease forwards 2s;
+    }
+    .carta p { margin-bottom: 14px; }
+    .carta p:last-child { margin-bottom: 0; }
+    .carta .saludo {
+      font-style: italic;
+      color: #ffb3cf;
+      font-size: 1.08em;
+      margin-bottom: 16px;
+    }
+    .carta .despedida {
+      font-style: italic;
+      color: #ffb3cf;
+      margin-top: 20px;
+      text-align: right;
+    }
+    @keyframes aparecerCarta {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BOTÓN DE MÚSICA */
+    .music-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 130, 180, 0.5);
+      background: rgba(30, 8, 25, 0.65);
+      color: #ffb3cf;
+      font-size: 1.55rem;
+      cursor: pointer;
+      z-index: 6;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 0 20px rgba(255, 80, 140, 0.35);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: pulseBtn 2.4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .music-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 32px rgba(255, 80, 140, 0.7);
+    }
+    .music-btn.playing {
+      animation: rotateBtn 6s linear infinite;
+      background: rgba(255, 80, 140, 0.25);
+      color: #fff;
+      border-color: rgba(255, 180, 210, 0.9);
+      box-shadow: 0 0 35px rgba(255, 80, 140, 0.85);
+    }
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 80, 140, 0.35); }
+      50%      { box-shadow: 0 0 34px rgba(255, 80, 140, 0.75); }
+    }
+    @keyframes rotateBtn {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* FIRMA */
+    .firma {
+      position: fixed;
+      bottom: 28px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: rgba(255, 190, 215, 0.55);
+      z-index: 4;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @media (max-width: 520px) {
+      .subtitulo { letter-spacing: 0.22em; }
+      .carta { padding: 22px 20px; text-align: left; }
+      .sol { top: 5%; right: 5%; }
+      .luna { top: 7%; left: 5%; }
+      .contenido { padding: 40px 16px 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas"></canvas>
+
+  <!-- 🔆 Sol animado -->
+  <div class="sol">🔆</div>
+
+  <!-- 🌙 Luna decorativa -->
+  <div class="luna">🌙</div>
+
+  <!-- 🦋 Mariposas -->
+  <div class="mariposa m1">🦋</div>
+  <div class="mariposa m2">🦋</div>
+
+  <!-- Contenido principal -->
+  <div class="contenido">
+    <div class="contenido-inner">
+      <div class="corazon-central">❤️</div>
+      <h1>-----</h1>
+      <div class="subtitulo">Amor</div>
+
+      <div class="carta">
+        <p class="saludo">Querida</p>
+        <p>
+          Hay personas que llegan sin aviso y lo cambian todo. Tú eres una de ellas.
+        </p>
+        <p>
+          Gracias por existir, por tu risa, por cada conversación, por los días en
+          los que simplemente estás. Conocerte ha sido uno de los regalos más
+          bonitos que la vida me ha dado.
+        </p>
+        <p>
+          Quería decírtelo, porque hay cosas que nunca deberían quedarse sin decir.
+        </p>
+        <p class="despedida">
+          Con todo mi cariño,<br />
+          Para ti, siempre.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón de música -->
+  <button class="music-btn" id="musicBtn" aria-label="Activar música">🎵</button>
+
+  <!-- Firma -->
+  <div class="firma">PARA ----- · SIEMPRE</div>
+
+  <script>
+    /* ================================================================
+       CANVAS: corazones, estrellas fugaces y destellos
+       ================================================================ */
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let corazones = [];
+    let estrellas = [];
+    let destellos = [];
+
+    function ajustarCanvas() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    function crearCorazon(inicial = false) {
+      return {
+        x: Math.random() * window.innerWidth,
+        y: inicial ? Math.random() * window.innerHeight : window.innerHeight + 40,
+        tamaño: 8 + Math.random() * 20,
+        velocidad: 0.35 + Math.random() * 1.15,
+        balanceo: Math.random() * Math.PI * 2,
+        balanceoVel: 0.01 + Math.random() * 0.025,
+        amplitud: 12 + Math.random() * 35,
+        opacidad: 0.25 + Math.random() * 0.55,
+        rotacion: (Math.random() - 0.5) * 0.6,
+        color: Math.random() > 0.5 ? '#ff4d88' : '#ff8fb3'
+      };
+    }
+
+    function crearEstrella() {
+      const desdeIzquierda = Math.random() > 0.5;
+      return {
+        x: desdeIzquierda ? -50 : window.innerWidth + 50,
+        y: Math.random() * window.innerHeight * 0.6,
+        vx: (desdeIzquierda ? 1 : -1) * (4 + Math.random() * 5),
+        vy: 1 + Math.random() * 2.5,
+        vida: 1,
+        longitud: 60 + Math.random() * 120,
+        color: Math.random() > 0.5 ? '#ffe9a8' : '#cfe6ff'
+      };
+    }
+
+    function crearDestello() {
+      return {
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        tamaño: 1 + Math.random() * 3,
+        fase: Math.random() * Math.PI * 2,
+        velFase: 0.02 + Math.random() * 0.05,
+        color: Math.random() > 0.5 ? '#fff3c4' : '#ffd0e8'
+      };
+    }
+
+    function iniciarTodo() {
+      corazones = [];
+      estrellas = [];
+      destellos = [];
+
+      const nCorazones = Math.min(90, Math.floor(window.innerWidth / 14));
+      for (let i = 0; i < nCorazones; i++) corazones.push(crearCorazon(true));
+
+      const nDestellos = Math.min(120, Math.floor(window.innerWidth / 10));
+      for (let i = 0; i < nDestellos; i++) destellos.push(crearDestello());
+    }
+
+    function dibujarCorazon(x, y, tamaño, color, opacidad, rotacion) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotacion);
+      ctx.scale(tamaño / 20, tamaño / 20);
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(0, 0, -10, -2, -10, -8);
+      ctx.bezierCurveTo(-10, -15, 0, -15, 0, -6);
+      ctx.bezierCurveTo(0, -15, 10, -15, 10, -8);
+      ctx.bezierCurveTo(10, -2, 0, 0, 0, 6);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.globalAlpha = opacidad;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function dibujarEstrella(e) {
+      const finX = e.x - e.vx * (e.longitud / 10);
+      const finY = e.y - e.vy * (e.longitud / 10);
+      const grad = ctx.createLinearGradient(e.x, e.y, finX, finY);
+      grad.addColorStop(0, e.color);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = e.vida;
+      ctx.shadowColor = e.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(finX, finY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function dibujarDestello(d) {
+      const alfa = 0.3 + 0.7 * Math.abs(Math.sin(d.fase));
+      ctx.save();
+      ctx.globalAlpha = alfa;
+      ctx.fillStyle = d.color;
+      ctx.shadowColor = d.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.tamaño, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animar() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (const d of destellos) {
+        d.fase += d.velFase;
+        dibujarDestello(d);
+      }
+
+      if (Math.random() < 0.008) estrellas.push(crearEstrella());
+      for (let i = estrellas.length - 1; i >= 0; i--) {
+        const e = estrellas[i];
+        e.x += e.vx;
+        e.y += e.vy;
+        e.vida -= 0.004;
+        dibujarEstrella(e);
+        if (
+          e.vida <= 0 ||
+          e.x < -200 || e.x > window.innerWidth + 200 ||
+          e.y > window.innerHeight + 200
+        ) estrellas.splice(i, 1);
+      }
+
+      for (const c of corazones) {
+        c.y -= c.velocidad;
+        c.balanceo += c.balanceoVel;
+        c.x += Math.sin(c.balanceo) * 0.35;
+        if (c.y < -60) Object.assign(c, crearCorazon(false));
+        dibujarCorazon(
+          c.x + Math.sin(c.balanceo) * c.amplitud,
+          c.y,
+          c.tamaño,
+          c.color,
+          c.opacidad,
+          c.rotacion + Math.sin(c.balanceo) * 0.15
+        );
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    window.addEventListener('resize', () => {
+      ajustarCanvas();
+      iniciarTodo();
+    });
+
+    ajustarCanvas();
+    iniciarTodo();
+    animar();
+
+    /* ================================================================
+       MÚSICA ROMÁNTICA GENERADA CON WEB AUDIO API
+       ================================================================ */
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let musicOn = false;
+    let melodyTimeout = null;
+    let padTimeout = null;
+    let noteIndex = 0;
+    let padIndex = 0;
+
+    // Melodía suave en escala pentatónica (agradable al oído)
+    const melodyNotes = [
+      523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
+      523.25, 493.88, 440.00, 493.88, 523.25, 587.33, 659.25, 523.25
+    ];
+
+    // Acordes largos de fondo (progresión tipo balada)
+    const padChords = [
+      [130.81, 196.00, 261.63], // C
+      [110.00, 164.81, 261.63], // Am
+      [ 87.31, 130.81, 174.61], // F
+      [ 98.00, 146.83, 196.00]  // G
+    ];
+
+    function playMelodyNote() {
+      if (!musicOn) return;
+      const now = audioCtx.currentTime;
+      const freq = melodyNotes[noteIndex % melodyNotes.length];
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+
+      noteIndex++;
+      melodyTimeout = setTimeout(playMelodyNote, 520);
+    }
+
+    function playPad() {
+      if (!musicOn) return;
+      const now = audioCtx.currentTime;
+      const chord = padChords[padIndex % padChords.length];
+
+      chord.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.028, now + 0.6);
+        gain.gain.linearRampToValueAtTime(0.028, now + 3.4);
+        gain.gain.linearRampToValueAtTime(0, now + 4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 4.2);
+      });
+
+      padIndex++;
+      padTimeout = setTimeout(playPad, 4000);
+    }
+
+    function startMusic() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicOn = true;
+      noteIndex = 0;
+      padIndex = 0;
+      playMelodyNote();
+      playPad();
+    }
+
+    function stopMusic() {
+      musicOn = false;
+      clearTimeout(melodyTimeout);
+      clearTimeout(padTimeout);
+    }
+
+    const musicBtn = document.getElementById('musicBtn');
+    musicBtn.addEventListener('click', () => {
+      if (musicOn) {
+        stopMusic();
+        musicBtn.classList.remove('playing');
+        musicBtn.textContent = '🎵';
+        musicBtn.setAttribute('aria-label', 'Activar música');
+      } else {
+        startMusic();
+        musicBtn.classList.add('playing');
+        musicBtn.textContent = '🔇';
+        musicBtn.setAttribute('aria-label', 'Silenciar música');
+      }
+    });
+  </script>
+</body>
+</html>
